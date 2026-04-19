@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Matching Person</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .loader {
+            border-top-color: #3498db;
+            animation: spinner 1.5s linear infinite;
+        }
+
+        @keyframes spinner {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="relative flex justify-start items-center min-h-screen bg-cover bg-center bg-no-repeat px-6 md:px-16" style="background-image: url('/static/index/match-bg.jpeg');">
+
+    <div class="bg-white/90 shadow-lg rounded-lg p-8 max-w-lg w-full">
+        <h2 class="text-2xl font-bold text-gray-800 mb-4 text-center">Find Matching Person</h2>
+
+        {% if input_emotion %}
+            <p class="text-center font-bold text-lg mb-2">Emotion of Uploaded Image: <span class="text-blue-600">{{ input_emotion }}</span></p>
+        {% endif %}
+
+        <form id="matchForm" action="/match" method="post" enctype="multipart/form-data" class="space-y-4">
+            <div>
+                <label class="block font-semibold">Upload Image:</label>
+                <input type="file" name="image" class="w-full px-3 py-2 border rounded-lg focus:ring focus:ring-blue-300">
+            </div>
+
+            <div class="mt-4">
+                <label class="block font-semibold">Or Upload Video:</label>
+                <input type="file" name="video" accept="video/*" class="w-full px-3 py-2 border rounded-lg focus:ring focus:ring-blue-300">
+                <video id="videoPlayer" controls class="w-full h-64 bg-gray-200 rounded-lg mt-2 hidden"></video>
+                <canvas id="videoCanvas" class="hidden"></canvas>
+                <input type="hidden" name="video_frame" id="videoFrameInput">
+            </div>
+
+            <div class="mt-4">
+                <label class="block font-semibold">Or Capture from Webcam:</label>
+                <video id="webcamVideoMatch" autoplay class="w-full h-64 bg-gray-200 rounded-lg"></video>
+                <canvas id="webcamCanvasMatch" class="hidden"></canvas>
+                <div class="flex justify-center space-x-4 mt-2">
+                    <button type="button" id="startButtonMatch" class="bg-blue-500 text-white font-semibold py-2 px-4 rounded-lg hover:bg-blue-600 transition duration-300">Start Webcam</button>
+                    <button type="button" id="captureButtonMatch" class="bg-green-500 text-white font-semibold py-2 px-4 rounded-lg hover:bg-green-600 transition duration-300" disabled>Capture Image</button>
+                    <button type="button" id="retakeButtonMatch" class="bg-yellow-500 text-white font-semibold py-2 px-4 rounded-lg hover:bg-yellow-600 transition duration-300" disabled>Retake</button>
+                </div>
+                <img id="capturedImageMatch" class="mt-4 w-48 h-48 object-cover rounded-lg mx-auto hidden" alt="Captured Image">
+                <input type="hidden" name="webcam_image" id="webcamImageInputMatch">
+            </div>
+
+            <div>
+                <label class="block font-semibold">Matching Score Threshold:</label>
+                <input type="number" name="match_score" min="50" max="100" step="1" value="50" class="w-full px-3 py-2 border rounded-lg focus:ring focus:ring-blue-300" required> %
+            </div>
+
+            <div>
+                <label class="block font-semibold">Gender</label>
+                <select name="gender" class="w-full px-3 py-2 border rounded-lg focus:ring focus:ring-blue-300">
+                    <option value="">All</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block font-semibold">State</label>
+                <input type="text" name="state" placeholder="Enter state" class="w-full px-3 py-2 border rounded-lg focus:ring focus:ring-blue-300">
+            </div>
+
+            <button type="submit" class="w-full bg-green-500 text-white font-semibold py-2 rounded-lg hover:bg-green-600 transition duration-300">
+                Find Match
+            </button>
+        </form>
+
+        <div id="loadingIndicator" class="text-center mt-4 hidden">
+            <p class="text-lg font-semibold text-gray-700">Processing video, please wait...</p>
+            <div class="mt-2 loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-12 w-12"></div>
+        </div>
+
+        <a href="/" class="block text-center mt-4 text-blue-500 hover:underline">Back to Home</a>
+    </div>
+
+    {% if match_status or matches %}
+    <div class="hidden lg:block absolute right-6 top-6 w-[58%] bg-white/95 shadow-lg rounded-lg p-6">
+        {% if match_status %}
+            <p class="text-center font-bold text-xl mb-4">{{ match_status }}</p>
+        {% endif %}
+
+        {% if matches %}
+            <h2 class="text-xl font-bold text-gray-800 mb-4 text-center">Matched Results</h2>
+            <div class="space-y-4">
+                {% for match in matches %}
+                <div class="border border-gray-300 rounded-lg p-4 bg-white">
+                    <div class="mb-3">
+                        <img src="{{ match.image_path }}" alt="Matched Person" class="w-24 h-24 object-cover rounded-lg">
+                    </div>
+                    <p class="py-1"><span class="font-semibold">Student ID:</span> {{ match.student_id }}</p>
+                    <p class="py-1"><span class="font-semibold">Name:</span> {{ match.name }}</p>
+                    <p class="py-1"><span class="font-semibold">College Name:</span> {{ match.college_name }}</p>
+                    <p class="py-1"><span class="font-semibold">Department:</span> {{ match.department }}</p>
+                    <p class="py-1"><span class="font-semibold">Course:</span> {{ match.course }}</p>
+                    <p class="py-1"><span class="font-semibold">Year:</span> {{ match.year_of_study }}</p>
+                    <p class="py-1"><span class="font-semibold">Gender:</span> {{ match.gender }}</p>
+                    <p class="py-1"><span class="font-semibold">Email ID:</span> {{ match.email_id }}</p>
+                    <p class="py-1"><span class="font-semibold">Contact Number:</span> {{ match.contact_number }}</p>
+                    <p class="py-1"><span class="font-semibold">State:</span> {{ match.state }}</p>
+                    <p class="py-1"><span class="font-semibold">District:</span> {{ match.district }}</p>
+                    <p class="py-1"><span class="font-semibold">Address:</span> {{ match.address }}</p>
+                    <p class="py-1"><span class="font-semibold">Emotion:</span> {{ match.emotion }}</p>
+                    <p class="py-1"><span class="font-semibold">Match Score:</span> {{ match.similarity_score }}%</p>
+                </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+        <div class="absolute bottom-6 left-1/2 -translate-x-1/2 bg-black/45 text-white px-4 py-2 rounded-lg text-sm md:text-base text-center">
+            Deep Learning based face recognition and unknown person flagging
+        </div>
+
+    <script>
+        const webcamVideoMatch = document.getElementById('webcamVideoMatch');
+        const webcamCanvasMatch = document.getElementById('webcamCanvasMatch');
+        const startButtonMatch = document.getElementById('startButtonMatch');
+        const captureButtonMatch = document.getElementById('captureButtonMatch');
+        const retakeButtonMatch = document.getElementById('retakeButtonMatch');
+        const capturedImageMatch = document.getElementById('capturedImageMatch');
+        const webcamImageInputMatch = document.getElementById('webcamImageInputMatch');
+        const imageFileInputMatch = document.querySelector('#matchForm input[name="image"]'); // Specific to match form
+        
+        const videoInput = document.querySelector('input[name="video"]');
+        const videoPlayer = document.getElementById('videoPlayer');
+        // const videoCanvas = document.getElementById('videoCanvas'); // Not needed for direct video upload
+        // const videoFrameInput = document.getElementById('videoFrameInput'); // Not needed for direct video upload
+
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const matchForm = document.getElementById('matchForm');
+
+        let streamMatch = null;
+        // let videoInterval = null; // Not needed for direct video upload
+
+        // --- Webcam functionality ---
+        startButtonMatch.addEventListener('click', async () => {
+            try {
+                streamMatch = await navigator.mediaDevices.getUserMedia({ video: true });
+                webcamVideoMatch.srcObject = streamMatch;
+                startButtonMatch.disabled = true;
+                captureButtonMatch.disabled = false;
+                retakeButtonMatch.disabled = true;
+                webcamVideoMatch.style.display = 'block';
+                capturedImageMatch.style.display = 'none';
+                imageFileInputMatch.disabled = true; // Disable file upload when webcam is active
+                videoInput.disabled = true; // Disable video upload
+                videoPlayer.style.display = 'none'; // Hide video player
+                // stopVideoProcessing(); // Not needed, as video processing is now backend-only on submit
+            } catch (err) {
+                console.error("Error accessing webcam for match: ", err);
+                alert("Could not access webcam for matching. Please ensure you have a webcam and have granted permission.");
+            }
+        });
+
+        captureButtonMatch.addEventListener('click', () => {
+            if (streamMatch) {
+                const context = webcamCanvasMatch.getContext('2d');
+                webcamCanvasMatch.width = webcamVideoMatch.videoWidth;
+                webcamCanvasMatch.height = webcamVideoMatch.videoHeight;
+                context.drawImage(webcamVideoMatch, 0, 0, webcamCanvasMatch.width, webcamCanvasMatch.height);
+                const imageDataURL = webcamCanvasMatch.toDataURL('image/jpeg');
+                capturedImageMatch.src = imageDataURL;
+                capturedImageMatch.style.display = 'block';
+                webcamImageInputMatch.value = imageDataURL.split(',')[1]; // Store base64 data
+
+                webcamVideoMatch.style.display = 'none';
+                captureButtonMatch.disabled = true;
+                retakeButtonMatch.disabled = false;
+
+                stopWebcamMatch();
+            }
+        });
+
+        retakeButtonMatch.addEventListener('click', () => {
+            capturedImageMatch.style.display = 'none';
+            webcamVideoMatch.style.display = 'block';
+            startButtonMatch.disabled = false; // Allow restarting webcam
+            captureButtonMatch.disabled = true;
+            retakeButtonMatch.disabled = true;
+            webcamImageInputMatch.value = ''; // Clear captured image data
+            imageFileInputMatch.disabled = false; // Enable file upload
+            videoInput.disabled = false; // Enable video upload
+            videoPlayer.style.display = 'none'; // Hide video player
+            // stopVideoProcessing(); // Not needed
+        });
+
+        function stopWebcamMatch() {
+            if (streamMatch) {
+                streamMatch.getTracks().forEach(track => track.stop());
+                streamMatch = null;
+            }
+        }
+
+        // --- Video upload functionality ---
+        videoInput.addEventListener('change', (event) => {
+            const file = event.target.files[0];
+            if (file) {
+                const videoURL = URL.createObjectURL(file);
+                videoPlayer.src = videoURL;
+                videoPlayer.style.display = 'block';
+                videoPlayer.load(); // Load the video to get its metadata
+                // videoPlayer.play(); // No autoplay, let user control
+
+                imageFileInputMatch.disabled = true; // Disable image file upload
+                webcamVideoMatch.style.display = 'none'; // Hide webcam video
+                startButtonMatch.disabled = true; // Disable webcam start
+                captureButtonMatch.disabled = true;
+                retakeButtonMatch.disabled = true;
+                capturedImageMatch.style.display = 'none';
+                webcamImageInputMatch.value = '';
+
+                // No longer sending frames via AJAX, the form will submit the video file.
+                // The backend will handle frame processing.
+                // videoPlayer.addEventListener('loadeddata', () => {
+                //     videoCanvas.width = videoPlayer.videoWidth;
+                //     videoCanvas.height = videoPlayer.videoHeight;
+                //     startVideoProcessing();
+                // });
+            } else {
+                videoPlayer.style.display = 'none';
+                videoPlayer.src = '';
+                imageFileInputMatch.disabled = false; // Enable image file upload
+                startButtonMatch.disabled = false; // Enable webcam start
+                // stopVideoProcessing(); // Not needed
+            }
+        });
+
+        // Removed startVideoProcessing and stopVideoProcessing as frames are not sent continuously via JS
+
+        matchForm.addEventListener('submit', () => {
+            loadingIndicator.classList.remove('hidden');
+        });
+
+        // Hide loading indicator on page load (in case of server-side error rendering)
+        window.addEventListener('load', () => {
+            loadingIndicator.classList.add('hidden');
+        });
+
+        window.addEventListener('beforeunload', () => {
+            stopWebcamMatch();
+            // stopVideoProcessing(); // Not needed
+        });
+
+        // Optionally, ensure one input method is preferred or enabled/disabled as needed
+        // document.addEventListener('DOMContentLoaded', () => {
+        //     if (imageFileInputMatch) {
+        //         imageFileInputMatch.disabled = false; // Enable file input by default
+        //     }
+        // });
+    </script>
+</body>
+</html>

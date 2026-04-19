@@ -1,0 +1,8 @@
+Flask
+pymongo
+opencv-python
+deepface
+numpy
+Pillow
+
+

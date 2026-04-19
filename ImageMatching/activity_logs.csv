@@ -1,0 +1,28 @@
+Timestamp,Activity Type,Student ID,Name,Status,Similarity Score,Details
+
+2026-02-03 21:05:45,Image/Webcam Match,N/A,N/A,Completed,N/A,No matches found. Input emotion: neutral
+2026-04-19 08:10:26,Data Upload,102,Allen,Success,N/A,Emotion detected: happy
+2026-04-19 08:34:48,Image/Webcam Match,102,Allen,Match Found,82.06,Emotion: happy
+2026-04-19 08:34:48,Image/Webcam Match,N/A,N/A,Completed,N/A,Found 1 match(es). Input emotion: happy
+2026-04-19 08:41:56,Image/Webcam Match,102,Allen,Match Found,82.06,Emotion: happy
+2026-04-19 08:41:56,Image/Webcam Match,N/A,N/A,Completed,N/A,Found 1 match(es). Input emotion: happy
+2026-04-19 08:44:53,Image/Webcam Match,102,Allen,Match Found,82.06,Emotion: happy
+2026-04-19 08:44:53,Image/Webcam Match,N/A,N/A,Completed,N/A,Found 1 match(es). Input emotion: happy
+2026-04-19 08:46:01,Image/Webcam Match,102,Allen,Match Found,82.06,Emotion: happy
+2026-04-19 08:46:01,Image/Webcam Match,N/A,N/A,Completed,N/A,Found 1 match(es). Input emotion: happy
+2026-04-19 08:47:25,Image/Webcam Match,102,Allen,Match Found,82.06,Emotion: happy
+2026-04-19 08:47:25,Image/Webcam Match,N/A,N/A,Completed,N/A,Found 1 match(es). Input emotion: happy
+2026-04-19 08:49:36,Image/Webcam Match,102,Allen,Match Found,82.06,Emotion: happy
+2026-04-19 08:49:36,Image/Webcam Match,N/A,N/A,Completed,N/A,Found 1 match(es). Input emotion: happy
+2026-04-19 08:56:26,Image/Webcam Match,N/A,N/A,Completed,N/A,No matches found. Input emotion: neutral
+2026-04-19 09:03:24,Image/Webcam Match,N/A,N/A,Completed,N/A,No matches found. Input emotion: neutral
+2026-04-19 09:07:27,Image/Webcam Match,N/A,N/A,Completed,N/A,No matches found. Input emotion: neutral
+2026-04-19 09:07:51,Image/Webcam Match,N/A,N/A,Completed,N/A,No matches found. Input emotion: neutral
+2026-04-19 09:12:00,Image/Webcam Match,N/A,N/A,Completed,N/A,No matches found. Input emotion: neutral
+2026-04-19 09:14:37,Image/Webcam Match,N/A,N/A,Completed,N/A,No matches found. Input emotion: neutral
+2026-04-19 09:22:33,Video Match,22481A12G5,TATINENI  BHAVYA ,Match Found,57.07,Emotion: fear
+2026-04-19 09:22:33,Video Match,22481A12E9,sanaka veditha,Match Found,81.82,Emotion: fear
+2026-04-19 09:23:10,Video Match,N/A,N/A,Completed,N/A,Found 2 known person(s) in video
+2026-04-19 09:24:49,Video Match,22481A12G5,TATINENI  BHAVYA ,Match Found,57.07,Emotion: fear
+2026-04-19 09:24:49,Video Match,22481A12E9,sanaka veditha,Match Found,81.82,Emotion: fear
+2026-04-19 09:25:38,Video Match,N/A,N/A,Completed,N/A,Found 2 known person(s) in video
